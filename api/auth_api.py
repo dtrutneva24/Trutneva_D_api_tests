@@ -1,4 +1,4 @@
-import uuid
+import os
 from api.base_api import BaseApi
 
 
@@ -6,29 +6,19 @@ class AuthApi(BaseApi):
     REGISTER = "/api/register"
     LOGIN = "/api/login"
 
-    @staticmethod
-    def _credentials():
-        uid = uuid.uuid4().hex[:10]
-        return {
-            "email": f"user_{uid}@mail.com",
-            "password": "Password123",
-            "username": f"user_{uid}",
-        }
-
-    def register(self, email=None, password=None, username=None):
-        creds = self._credentials()
+    def register(self, email, password, username):
         payload = {
-            "email": email or creds["email"],
-            "password": password or creds["password"],
-            "username": username or creds["username"],
+            "email": email,
+            "password": password,
+            "username": username,
         }
-        response = self.post(self.REGISTER, json=payload)
-        return response, payload
+        return self.post(self.REGISTER, json=payload)
 
     def login(self, email, password):
         return self.post(self.LOGIN, json={"email": email, "password": password})
 
-    def get_token(self):
-        _, creds = self.register()
-        resp = self.login(creds["email"], creds["password"])
+    def get_token(self, email=None, password=None):
+        email = email or os.getenv("USER1_EMAIL")
+        password = password or os.getenv("USER1_PASSWORD")
+        resp = self.login(email, password)
         return resp.json()["token"]

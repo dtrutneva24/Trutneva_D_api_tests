@@ -4,14 +4,8 @@ import requests
 class BaseApi:
     BASE_URL = "http://185.240.103.201:8000"
 
-    def __init__(self, token=None):
-        self.token = token
-
     def _headers(self):
-        headers = {"accept": "application/json"}
-        if self.token:
-            headers["Authorization"] = f"Bearer {self.token}"
-        return headers
+        return {"accept": "application/json"}
 
     def get(self, endpoint, item_id=None, **kwargs):
         url = f"{self.BASE_URL}{endpoint}"
